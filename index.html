@@ -39,32 +39,37 @@
                     <label class="block text-sm font-bold text-slate-700 mb-2">快速選擇預設配比：</label>
                     <select id="preset_select" class="w-full p-3 border-2 border-blue-200 rounded-lg bg-blue-50 text-blue-800 font-medium focus:border-blue-500 outline-none transition-all">
                         <option value="custom">--- 手動輸入 ---</option>
+                        <option value="ep03" data-bw="21.12" data-ba="3" data-unit="加侖" data-target-label="實際總重 (kg)">底漆 Ep03 (3加侖 = 21.12kg)</option>
+                        <option value="mio" data-bw="26.98" data-ba="5" data-unit="加侖" data-target-label="實際總重 (kg)">中途漆 Mio (5加侖 = 26.98kg)</option>
+                        <option value="p909" data-bw="29.82" data-ba="5" data-unit="加侖" data-target-label="實際總重 (kg)">909底漆 (5加侖 = 29.82kg)</option>
+                        <option value="no1020" data-bw="24.44" data-ba="5" data-unit="加侖" data-target-label="實際總重 (kg)">NO.1020 (5加侖 = 24.44kg)</option>
+                        <option value="no736" data-bw="185" data-ba="50" data-unit="加侖" data-target-label="實際總重 (kg)">NO.736 調薄劑 (50加侖 = 185kg)</option>
                         <option value="pine_water" data-bw="175" data-ba="50" data-unit="加侖" data-target-label="實際總重 (kg)">松香水 (50加侖 = 175kg)</option>
                         <option value="thinner" data-bw="185" data-ba="50" data-unit="加侖" data-target-label="實際總重 (kg)">調薄劑(SP-12) (50加侖 = 185kg)</option>
-                        <option value="no1020" data-bw="5" data-ba="1" data-unit="桶" data-target-label="油漆用量 (加侖)">NO.1020 (5加侖 = 1桶)</option>
                         <option value="paints" data-bw="18.1" data-ba="5" data-unit="加侖" data-target-label="實際總重 (kg)">各式油漆 (5加侖 = 18.1kg)</option>
                     </select>
                 </div>
                 
                 <div class="space-y-4">
+                    <!-- 左右對調位置：視覺對齊選單中的 (加侖 = kg) -->
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">基準數值 (重/量)</label>
-                            <input type="number" id="base_weight" class="w-full p-2 border rounded bg-slate-50" placeholder="5">
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">換算基準 (gal/加侖)</label>
+                            <input type="number" id="base_amount" class="w-full p-2 border rounded bg-slate-50" placeholder="1">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">換算基準 (<span class="unit-label">單位</span>)</label>
-                            <input type="number" id="base_amount" class="w-full p-2 border rounded bg-slate-50" placeholder="1">
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">基準數值 (kg/公斤)</label>
+                            <input type="number" id="base_weight" class="w-full p-2 border rounded bg-slate-50" placeholder="5">
                         </div>
                     </div>
                     
                     <div class="p-4 bg-yellow-50 rounded-lg border border-yellow-100">
-                        <label id="target_input_label" class="block text-sm font-bold text-yellow-800 mb-1">欲計算的「實際數值」</label>
-                        <input type="number" id="target_weight" class="w-full p-3 border-2 border-yellow-400 rounded-lg text-lg font-bold focus:ring-0 outline-none" placeholder="輸入數值">
+                        <label id="target_input_label" class="block text-sm font-bold text-yellow-800 mb-1">欲計算的「實際總重 (kg)」</label>
+                        <input type="number" id="target_weight" class="w-full p-3 border-2 border-yellow-400 rounded-lg text-lg font-bold focus:ring-0 outline-none" placeholder="輸入秤重數值">
                     </div>
 
                     <div class="pt-4 border-t border-slate-100">
-                        <label class="block text-sm font-semibold text-slate-600 mb-2">換算結果 (<span class="unit-label">單位</span>)</label>
+                        <label class="block text-sm font-semibold text-slate-600 mb-2">換算結果 (gal/加侖)</label>
                         <div id="ratio_result" class="text-4xl font-black text-blue-600 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
                             0.00
                         </div>
@@ -150,7 +155,7 @@
             <div class="p-4 bg-white rounded-lg shadow-sm text-sm border border-slate-200">
                 <h3 class="font-bold text-slate-700 mb-2">📌 使用小撇步</h3>
                 <p class="text-slate-600 leading-relaxed">
-                    • <b>比例計算</b>：選好材料後，只要在「欲計算的實際數值」輸入重量，結果就會跳出來。<br>
+                    • <b>比例計算</b>：選好材料後，只要在黃色欄位輸入重量，結果就會跳出來。<br>
                     • <b>膜厚測量</b>：現場量幾點就填幾格，不用全部填滿也能算。
                 </p>
             </div>
@@ -168,31 +173,28 @@
     <script>
         // --- 比例計算邏輯 ---
         const presetSelect = document.getElementById('preset_select');
-        const baseWeight = document.getElementById('base_weight');
-        const baseAmount = document.getElementById('base_amount');
+        const baseWeight = document.getElementById('base_weight'); // kg
+        const baseAmount = document.getElementById('base_amount'); // gal
         const targetWeight = document.getElementById('target_weight');
         const ratioResult = document.getElementById('ratio_result');
-        const unitLabels = document.querySelectorAll('.unit-label');
         const targetInputLabel = document.getElementById('target_input_label');
 
         presetSelect.addEventListener('change', (e) => {
             const option = e.target.selectedOptions[0];
             if (e.target.value !== 'custom') {
-                baseWeight.value = option.dataset.bw;
-                baseAmount.value = option.dataset.ba;
-                unitLabels.forEach(label => label.innerText = option.dataset.unit);
+                baseWeight.value = option.dataset.bw; // 設定 kg
+                baseAmount.value = option.dataset.ba; // 設定 gal
                 targetInputLabel.innerText = option.dataset.targetLabel;
                 calculateRatio();
             } else {
-                unitLabels.forEach(label => label.innerText = '單位');
-                targetInputLabel.innerText = '欲計算的實際數值';
+                targetInputLabel.innerText = '欲計算的實際總重 (kg)';
             }
         });
 
         function calculateRatio() {
-            const bw = parseFloat(baseWeight.value);
-            const ba = parseFloat(baseAmount.value);
-            const tw = parseFloat(targetWeight.value);
+            const bw = parseFloat(baseWeight.value); // 公斤基準
+            const ba = parseFloat(baseAmount.value); // 加侖基準
+            const tw = parseFloat(targetWeight.value); // 實際秤重公斤
             if (bw && ba && tw) {
                 const x = (ba * tw) / bw;
                 ratioResult.innerText = x.toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 2});
