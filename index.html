@@ -51,7 +51,6 @@
                 </div>
                 
                 <div class="space-y-4">
-                    <!-- 左右對調位置：視覺對齊選單中的 (加侖 = kg) -->
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-500 mb-1">換算基準 (gal/加侖)</label>
@@ -81,7 +80,7 @@
             <div class="card p-6 border-t-4 border-purple-500">
                 <div class="flex items-center mb-4">
                     <div class="p-2 bg-purple-100 rounded-lg mr-3">
-                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 00.906 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
                     </div>
                     <h2 class="text-xl font-bold text-slate-700">噴漆膜厚平均</h2>
                 </div>
@@ -111,10 +110,14 @@
                     </div>
                 </div>
 
-                <div class="pt-4 border-t border-slate-100">
-                    <label class="block text-sm font-semibold text-slate-600 mb-2">平均膜厚 (μm)</label>
-                    <div id="thick_avg_result" class="text-4xl font-black text-purple-600 text-center py-4 bg-purple-50 rounded-xl border border-dashed border-purple-300">
+                <div class="pt-4 border-t border-slate-100 text-center">
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">平均膜厚 (μm)</label>
+                    <div id="thick_avg_result" class="text-4xl font-black text-purple-600 py-3 bg-purple-50 rounded-xl border border-dashed border-purple-300">
                         0.00
+                    </div>
+                    <!-- 動態目標顯示與合格判定標籤 -->
+                    <div id="thick_target_info" class="mt-2 text-xs font-bold text-slate-500">
+                        目標乾膜：未設定
                     </div>
                 </div>
             </div>
@@ -128,7 +131,23 @@
                     <h2 class="text-xl font-bold text-slate-700">常用單位換算</h2>
                 </div>
 
+                <!-- 油漆種類選擇選單 -->
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">選擇換算油漆種類：</label>
+                    <select id="paint_type_select" class="w-full p-2.5 border-2 border-emerald-100 rounded-lg bg-emerald-50 text-emerald-800 font-semibold focus:border-emerald-500 outline-none transition-all cursor-pointer">
+                        <option value="default" data-sqm="33.05785" data-min-thick="0" data-max-thick="0" data-name="預設值">預設值 (1加侖 = 10坪 / 33.05 m²)</option>
+                        <option value="ep03_primer" data-sqm="28.77" data-min-thick="50" data-max-thick="75" data-name="EP-03 底漆">EP-03 底漆 (1加侖 = 28.77 m² / 8.70坪 / 乾膜 50~75μm)</option>
+                        <option value="mio" data-sqm="13.23" data-min-thick="130" data-max-thick="150" data-name="MIO 中途漆">MIO 中途漆 (1加侖 = 13.23 m² / 4.00坪 / 乾膜 130~150μm)</option>
+                        <option value="topcoat" data-sqm="44.1" data-min-thick="210" data-max-thick="0" data-name="面漆">面漆 (1加侖 = 44.10 m² / 13.34坪 / 乾膜 210μm以上)</option>
+                    </select>
+                </div>
+
                 <div class="space-y-4">
+                    <!-- 理論乾膜展示格 -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1 text-emerald-600">理論乾膜 (μm)</label>
+                        <input type="text" id="theory_dry_film" class="w-full p-2 border border-emerald-200 bg-emerald-50 rounded font-bold text-center text-emerald-800 outline-none" readonly value="未設定">
+                    </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 mb-1">美制加侖 (gal)</label>
                         <input type="number" id="gallon" class="w-full p-2 border rounded focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="0">
@@ -156,7 +175,8 @@
                 <h3 class="font-bold text-slate-700 mb-2">📌 使用小撇步</h3>
                 <p class="text-slate-600 leading-relaxed">
                     • <b>比例計算</b>：選好材料後，只要在黃色欄位輸入重量，結果就會跳出來。<br>
-                    • <b>膜厚測量</b>：現場量幾點就填幾格，不用全部填滿也能算。
+                    • <b>膜厚測量</b>：現場量幾點就填幾格，若有在右側「選擇油漆種類」，系統會自動判定膜厚是否合格。<br>
+                    • <b>單位換算</b>：切換「油漆種類」選單，系統會自動更新塗佈理論坪數、平方公尺，並顯示該油漆的理論乾膜厚度。
                 </p>
             </div>
             <div class="p-4 bg-slate-800 rounded-lg shadow-sm text-sm text-slate-300">
@@ -191,6 +211,7 @@
             }
         });
 
+        // 核心公式：基準加侖數 / 基準公斤數 * 實際秤重公斤數
         function calculateRatio() {
             const bw = parseFloat(baseWeight.value); // 公斤基準
             const ba = parseFloat(baseAmount.value); // 加侖基準
@@ -204,9 +225,12 @@
         }
         [baseWeight, baseAmount, targetWeight].forEach(el => el.addEventListener('input', calculateRatio));
 
-        // --- 膜厚平均邏輯 ---
+        // --- 膜厚平均與判定邏輯 ---
         const thickInputs = document.querySelectorAll('.thick-input');
         const avgResultDisplay = document.getElementById('thick_avg_result');
+        const thickTargetInfo = document.getElementById('thick_target_info');
+        const paintTypeSelect = document.getElementById('paint_type_select');
+        const theoryDryFilm = document.getElementById('theory_dry_film');
 
         function calculateThickAvg() {
             let total = 0;
@@ -218,13 +242,66 @@
                     count++;
                 }
             });
+
+            let avg = 0;
             if (count > 0) {
-                const avg = total / count;
+                avg = total / count;
                 avgResultDisplay.innerText = avg.toFixed(2);
             } else {
                 avgResultDisplay.innerText = "0.00";
             }
+
+            // 更新目標判定
+            updateThickVerdict(avg, count > 0);
         }
+
+        function updateThickVerdict(avg, hasValues) {
+            const option = paintTypeSelect.selectedOptions[0];
+            const minThick = parseFloat(option.dataset.minThick || 0);
+            const maxThick = parseFloat(option.dataset.maxThick || 0);
+            const paintName = option.dataset.name || "預設值";
+
+            if (minThick === 0 && maxThick === 0) {
+                thickTargetInfo.innerHTML = "目標乾膜：未設定";
+                thickTargetInfo.className = "mt-2 text-xs font-bold text-slate-500";
+                theoryDryFilm.value = "未設定";
+                return;
+            }
+
+            // 同步更新最右側的「理論乾膜」展示格
+            if (maxThick > 0) {
+                theoryDryFilm.value = `${minThick} ~ ${maxThick} μm`;
+            } else {
+                theoryDryFilm.value = `≥ ${minThick} μm`;
+            }
+
+            let targetText = maxThick > 0 ? `${minThick} ~ ${maxThick} μm` : `≥ ${minThick} μm`;
+            let infoText = `目標乾膜 (${paintName})：${targetText}`;
+
+            if (hasValues) {
+                if (maxThick > 0) {
+                    if (avg >= minThick && avg <= maxThick) {
+                        infoText += ` <span class="text-green-600 ml-2 bg-green-100 px-2 py-0.5 rounded">● 合格</span>`;
+                    } else if (avg < minThick) {
+                        infoText += ` <span class="text-red-600 ml-2 bg-red-100 px-2 py-0.5 rounded">● 不足</span>`;
+                    } else {
+                        infoText += ` <span class="text-orange-600 ml-2 bg-orange-100 px-2 py-0.5 rounded">● 過厚</span>`;
+                    }
+                } else {
+                    // 單向判定：大於等於低限即合格 (面漆判定邏輯)
+                    if (avg >= minThick) {
+                        infoText += ` <span class="text-green-600 ml-2 bg-green-100 px-2 py-0.5 rounded">● 合格</span>`;
+                    } else {
+                        infoText += ` <span class="text-red-600 ml-2 bg-red-100 px-2 py-0.5 rounded">● 不足</span>`;
+                    }
+                }
+            } else {
+                infoText += ` <span class="text-slate-400 ml-2">(等待輸入數據)</span>`;
+            }
+
+            thickTargetInfo.innerHTML = infoText;
+        }
+
         thickInputs.forEach(input => input.addEventListener('input', calculateThickAvg));
 
         // --- 單位連動換算邏輯 ---
@@ -234,27 +311,63 @@
         const sqmIn = document.getElementById('sqm');
 
         const G_TO_L = 3.78541;
-        const G_TO_P = 10; 
         const P_TO_S = 3.305785;
 
+        // 取得當前所選油漆種類的每加侖理論塗佈平方公尺
+        function getSqmPerGal() {
+            const option = paintTypeSelect.selectedOptions[0];
+            return parseFloat(option.dataset.sqm);
+        }
+
         function updateUnits(val, source) {
-            if (!val || val < 0) return;
+            // 如果輸入框被清空，同步清空所有對應數值
+            if (val === "" || val === null || val === undefined) {
+                galIn.value = '';
+                litIn.value = '';
+                pinIn.value = '';
+                sqmIn.value = '';
+                return;
+            }
+
             const v = parseFloat(val);
+            if (isNaN(v) || v < 0) return;
+
+            const sqm_per_gal = getSqmPerGal(); // 例如 33.05785, 28.77, 13.23 或 44.1
+            const ping_per_gal = sqm_per_gal / P_TO_S; // 換算成坪數
+
             let g;
             if (source === 'gal') g = v;
             else if (source === 'lit') g = v / G_TO_L;
-            else if (source === 'pin') g = v / G_TO_P;
-            else if (source === 'sqm') g = (v / P_TO_S) / G_TO_P;
+            else if (source === 'pin') g = v / ping_per_gal;
+            else if (source === 'sqm') g = (v / sqm_per_gal);
 
             if (source !== 'gal') galIn.value = g.toFixed(2);
             if (source !== 'lit') litIn.value = (g * G_TO_L).toFixed(2);
-            if (source !== 'pin') pinIn.value = (g * G_TO_P).toFixed(2);
-            if (source !== 'sqm') sqmIn.value = (g * G_TO_P * P_TO_S).toFixed(2);
+            if (source !== 'pin') pinIn.value = (g * ping_per_gal).toFixed(2);
+            if (source !== 'sqm') sqmIn.value = (g * sqm_per_gal).toFixed(2);
         }
+
         galIn.addEventListener('input', (e) => updateUnits(e.target.value, 'gal'));
         litIn.addEventListener('input', (e) => updateUnits(e.target.value, 'lit'));
         pinIn.addEventListener('input', (e) => updateUnits(e.target.value, 'pin'));
         sqmIn.addEventListener('input', (e) => updateUnits(e.target.value, 'sqm'));
+
+        // 當切換油漆種類時，以目前畫面上既有的數值為基準重新換算，並同步更新膜厚目標
+        paintTypeSelect.addEventListener('change', () => {
+            // 重新計算單位換算
+            if (galIn.value !== "") {
+                updateUnits(galIn.value, 'gal');
+            } else if (litIn.value !== "") {
+                updateUnits(litIn.value, 'lit');
+            } else if (pinIn.value !== "") {
+                updateUnits(pinIn.value, 'pin');
+            } else if (sqmIn.value !== "") {
+                updateUnits(sqmIn.value, 'sqm');
+            }
+
+            // 重新判定目前的膜厚平均狀態與更新最右側「理論乾膜」展示
+            calculateThickAvg();
+        });
     </script>
 </body>
 </html>
